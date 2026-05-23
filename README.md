@@ -1,70 +1,145 @@
-# Getting Started with Create React App
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+# YouTube Clone (React)
 
-## Available Scripts
+A beginner-friendly YouTube-like frontend built with React and Redux Toolkit. This project demonstrates fetching YouTube data, search suggestions, a watch page, live chat demo, and basic state management.
 
-In the project directory, you can run:
+---
 
-### `npm start`
+**Tech Stack**
+- **Frontend:** React 19, Create React App (`react-scripts`)
+- **State:** Redux Toolkit, React-Redux
+- **Styling:** Tailwind CSS + PostCSS
+- **Testing:** React Testing Library
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+---
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+**Folder Structure**
 
-### `npm test`
+Root
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+- src/
+	- components/ - UI components (Header, Sidebar, VideoCard, WatchPage, etc.)
+	- utils/ - app slices, helpers, and constants
+	- App.js, index.js - app bootstrap
 
-### `npm run build`
+See the code in the repository for exact component files.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+---
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Getting Started (Beginner-friendly)
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+Prerequisites
 
-### `npm run eject`
+- Node.js (16+) and npm installed. Verify with:
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+```bash
+node --version
+npm --version
+```
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+Install dependencies
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+```bash
+npm install
+```
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+Run the development server
 
-## Learn More
+```bash
+npm start
+```
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+Build for production
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+```bash
+npm run build
+```
 
-### Code Splitting
+Run tests
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+```bash
+npm test
+```
 
-### Analyzing the Bundle Size
+---
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+## Environment Variables
 
-### Making a Progressive Web App
+This project currently contains a hard-coded API key in `src/utils/constants.js`. For production or sharing, move keys to a `.env` file at the project root and reference them with `process.env`.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+Create a `.env` file with these example variables:
 
-### Advanced Configuration
+```env
+REACT_APP_YOUTUBE_API_KEY=your_youtube_api_key_here
+REACT_APP_CORS_PROXY=https://corsproxy.io/?
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+How to use them
 
-### Deployment
+1. Replace the hard-coded `API_KEY` in `src/utils/constants.js` with `process.env.REACT_APP_YOUTUBE_API_KEY`.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+Example replacement snippet (in `src/utils/constants.js`):
 
-### `npm run build` fails to minify
+```js
+export const API_KEY = process.env.REACT_APP_YOUTUBE_API_KEY;
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+export const YOUTUBE_VIDEO_API =
+	`https://youtube.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,statistics&chart=mostPopular&maxResults=50&regionCode=IN&key=${API_KEY}`;
+
+export const YOUTUBE_SEARCH_API =
+	`${process.env.REACT_APP_CORS_PROXY}https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=`;
+```
+
+Notes
+
+- Never commit `.env` with real API keys to public repositories. Use a secrets manager for production.
+- The current project uses `corsproxy.io` to bypass search suggestion CORS; consider building a proper backend proxy for production.
+
+---
+
+## API Endpoints Used
+
+- Videos (most popular):
+
+	- Pattern: `https://youtube.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,statistics&chart=mostPopular&maxResults=50&regionCode=IN&key=<API_KEY>`
+	- Used in: `src/utils/constants.js`
+
+- Search suggestions (YouTube suggest via Google):
+
+	- Pattern (proxied): `https://corsproxy.io/?https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=<query>`
+	- Notes: This is proxied to bypass CORS; results are used to show suggestion dropdowns.
+
+---
+
+## How the App Works (high level)
+
+- On load the app fetches popular videos using the YouTube Videos API.
+- Typing in the search box queries the suggest API (proxied) to show suggestions.
+- Clicking a result navigates to `WatchPage` where details and comments (if implemented) appear.
+- `LiveChat` and other demo components are provided to show component composition and Redux state usage.
+
+---
+
+## Replacing the Hard-coded API Key (Recommended)
+
+1. Create `.env` with `REACT_APP_YOUTUBE_API_KEY` as shown above.
+2. Update `src/utils/constants.js` to read `process.env.REACT_APP_YOUTUBE_API_KEY` instead of the literal string.
+3. Restart the dev server so CRA picks up `.env` changes.
+
+---
+
+## Project Tips & Next Steps
+
+- Replace `corsproxy.io` with a small backend proxy to avoid rate limits and CORS issues.
+- Move API keys to environment variables and/or secrets management.
+- Add unit/integration tests for components that fetch data (mock the API responses).
+- Add error handling and loading states where needed.
+
+---
+
+## Where to look in the code
+
+- Components: [src/components](src/components)
+- Utilities: [src/utils](src/utils)
+- Main entry: [src/index.js](src/index.js)
+
